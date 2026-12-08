@@ -1,0 +1,24 @@
+name: Original synthetic event retrieval screen
+on:
+  pull_request:
+    paths:
+      - 'experiments/event-retrieval-screen-20261208/**'
+      - '.github/workflows/event-retrieval-screen-20261208.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Native SQLite and FTS5 screen
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 --version
+          sha256sum experiments/event-retrieval-screen-20261208/screen.py
+          python3 experiments/event-retrieval-screen-20261208/screen.py
