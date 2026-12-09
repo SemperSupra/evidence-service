@@ -1,0 +1,29 @@
+name: Attested synthetic supersession screen
+on:
+  pull_request:
+    paths:
+      - 'experiments/event-attested-supersession-20261209/**'
+      - '.github/workflows/event-attested-supersession-20261209.yml'
+permissions:
+  contents: read
+jobs:
+  signed-screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Native attestation primitive and bounded DOE
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: off
+          GOSUMDB: off
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          go version
+          sha256sum experiments/event-attested-supersession-20261209/main.go pkg/attestation/attestation.go
+          go test -count=1 ./pkg/attestation
+          go run ./experiments/event-attested-supersession-20261209
