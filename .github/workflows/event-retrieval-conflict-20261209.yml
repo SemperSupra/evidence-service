@@ -1,0 +1,31 @@
+name: Synthetic conflict and multilingual retrieval
+on:
+  pull_request:
+    paths:
+      - 'experiments/event-retrieval-conflict-20261209/**'
+      - '.github/workflows/event-retrieval-conflict-20261209.yml'
+permissions:
+  contents: read
+jobs:
+  screen:
+    name: screen-${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [temporal, lexical]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Run exact synthetic screen
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 --version
+          sha256sum experiments/event-retrieval-conflict-20261209/screen.py
+          python3 experiments/event-retrieval-conflict-20261209/screen.py "$LANE"
